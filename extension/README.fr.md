@@ -1,8 +1,8 @@
-# Mallow for DVHE Alpha
+# Mallow for DVHE
 
 Une extension de navigateur qui donne au portail étudiant de De Vinci Higher Education (my.devinci.fr) une interface plus claire et moderne. Elle ajoute aussi ce que le portail n’a pas : un fil d’actualités du campus construit à partir de vos communautés Viva Engage et résumé par une IA qui tourne sur votre propre ordinateur, un annuaire des associations, une page de contacts de l’école complète, et des boutons « Ajouter à Outlook ».
 
-> **Alpha.** C’est une version précoce qui évolue encore : attendez-vous à quelques imperfections, et signalez tout ce qui ne marche pas.
+> Elle évolue encore : signalez tout ce qui ne marche pas.
 >
 > **Non officiel.** C’est un projet étudiant personnel. Il n’est ni conçu, ni approuvé, ni pris en charge par De Vinci Higher Education (DVHE), l’ESILV, l’EMLV, l’IIM ou Microsoft. Utilisez-le à vos risques ; le portail classique reste toujours à un clic.
 
@@ -23,7 +23,8 @@ Une extension de navigateur qui donne au portail étudiant de De Vinci Higher Ed
 - **Annonces et documents de De Vinci Learning.** *Vie scolaire → Annonces des cours* liste les fichiers, dossiers et liens ajoutés à vos cours ces 30 derniers jours, ainsi que toutes les annonces des 60 derniers jours de vos cours DVL du semestre en cours (recherche, filtre par cours, Afficher l’original, Ajouter à Outlook). Elles se mettent à jour en même temps que les Actualités du campus (chaque jour, ou avec l’un des deux boutons Actualiser). La page d’accueil montre les plus récentes (30 derniers jours) de vos cours DVL du semestre, résumées par l’IA locale comme les Actualités du campus. La première fois, un onglet en arrière-plan peut s’ouvrir quelques secondes pour vous connecter à DVL.
 - **Épingler des annonces.** Le bouton d’épingle de chaque publication des Actualités du campus ou annonce de De Vinci Learning (sur leurs pages ou dans les listes de l’accueil) la place dans un encadré **Épinglé** en haut de la page d’accueil, entre le message de bienvenue et votre prochain cours, et la retire des listes en dessous. Cliquez à nouveau pour la désépingler. Les épingles sont gardées dans ce navigateur, même quand la publication quitte le fil.
 - **Un accueil fait de widgets, sur une grille.** Sous le message de bienvenue, la page est une grille de cases : appuyez sur *Modifier l’accueil* pour choisir le nombre de colonnes (2 à 8), faire glisser un widget par sa poignée vers n’importe quelle case, tirer son coin pour le redimensionner (1×1 au minimum) ou le passer de ligne en colonne quand il y a la place. Les autres widgets se décalent et tout remonte vers le haut. Au clavier : les flèches déplacent, Maj + flèches redimensionnent. En plus de ceux du portail (prochain cours, actus, De Vinci Learning, cours du jour, examens, notes, absences, vos événements…), vous pouvez créer vos propres notes, listes de liens, comptes à rebours et listes de tâches. La disposition reste dans ce navigateur ; sur téléphone, les widgets s’affichent les uns sous les autres.
-- **Surdéfense des croquettes**, un jeu de défense d’usine fourni dans son propre fichier, `Better-Portal-DVHE-Overkill-Kibble-Defense.bpkibble`, à ajouter dans *Paramètres → Jeux* (comme le pack Funky). Des nuisibles attaquent une usine de croquettes ; vous la défendez avec des armes nourries par une vraie chaîne de production : les fabricateurs font carreaux, obus, carburant, réfrigérant ou piles, les convoyeurs et distributeurs les transportent, et surcompresseurs et amplificateurs renforcent les armes autour d’eux, davantage en groupe. Sept types de dégâts (feu, glace, magie, perforant, contondant, explosif, normal) face à des nuisibles qui y résistent, les ignorent ou les craignent ; la magie arrive tard et ne touche que les nuisibles spectraux. Trois monnaies : chaque présence validée rapporte 5 pièces et 1 XP (une fois par cours) ; les vagues donnent un peu d’XP ; chaque manche gagnée donne un jeton patte. Jetons patte et pièces paient la recherche (bâtiments et recettes) ; XP et pièces paient l’arbre d’atelier de chaque arme, une branche à la fois, 60 % rendus en changeant. L’XP gagnée au total donne votre niveau. Zones et cartes se dévoilent une à une ; Mallow arrive tard, en chef d’atelier. Un mode dev permet de tout tester. Sans le fichier du jeu, pas de jeu, ni pièces ni XP. La progression est gardée par l’extension ; une sauvegarde de La Dernière Lanterne est convertie (pièces et cours validés gardés, une XP par cours déjà validé) après une copie de secours. L’extension ne contient que le moteur : le fichier du jeu contient le contenu, vérifié avant utilisation.
+- **Surdéfense des croquettes**, un jeu de défense d’usine fourni dans son propre fichier, `Better-Portal-DVHE-Overkill-Kibble-Defense.bpkibble`, à ajouter dans *Paramètres → Jeux* (comme le pack Funky). Des nuisibles attaquent une usine de croquettes ; vous la défendez avec des armes nourries par une vraie chaîne de production : les fabricateurs font carreaux, obus, carburant, réfrigérant ou piles, les convoyeurs et distributeurs les transportent, et surcompresseurs et amplificateurs renforcent les armes autour d’eux, davantage en groupe. Sept types de dégâts (feu, glace, magie, perforant, contondant, explosif, normal) face à des nuisibles qui y résistent, les ignorent ou les craignent ; la magie arrive tard et ne touche que les nuisibles spectraux. Trois monnaies : chaque présence validée rapporte 5 pièces et 1 XP (une fois par cours) ; les vagues donnent un peu d’XP ; chaque manche gagnée donne un jeton patte. Jetons patte et pièces paient la recherche (bâtiments et recettes) ; XP et pièces paient l’arbre d’atelier de chaque arme, une branche à la fois, 60 % rendus en changeant. L’XP gagnée au total donne votre niveau. Zones et cartes se dévoilent une à une ; Mallow arrive tard, en chef d’atelier. Un mode dev permet de tout tester. Sans le fichier du jeu, pas de jeu, ni pièces ni XP. La progression est gardée par l’extension. L’extension ne contient que le moteur : le fichier du jeu contient le contenu, vérifié avant utilisation.
+- **Les Hors-Trame**, un RPG de fantasy narratif au tour par tour, raconté en épisodes, un toutes les deux semaines (15 à 20 minutes chacun). Il est fourni dans son propre fichier, `Mallow-for-DVHE-The-Unwritten.bpgame`, à ajouter dans *Paramètres → Jeux* ; chaque nouvel épisode est un petit fichier `.bpepisode` ajouté de la même façon. Dans la ville de canaux de Calvaro, votre fil du destin a été coupé : menez un petit groupe à travers des conversations aux jets de dés visibles, des choix qui se suivent d’épisode en épisode, et des combats sur une grille où poussées, canaux et cloches comptent. Chaque cours validé rapporte 5 pièces d’or et 1 Inspiration (une relance). L’épisode 1, *Les Cloches muettes*, est fourni avec le jeu.
 - **Ajouter à Outlook.** Un clic ajoute un événement d’une actualité ou de votre emploi du temps à votre calendrier Outlook, un second clic le retire. Vous pouvez aussi télécharger un fichier `.ics` pour toute autre application d’agenda.
 - **Mallow, le chat du portail.** Un petit chat chocolat couché en pain dans le coin en bas à gauche de chaque page du portail. Ses yeux suivent votre pointeur et il cligne des yeux quand vous cliquez sur lui. Il vous transmet tous les messages de l’extension (progression de l’IA, Outlook, mises à jour…) dans sa bulle, et vous prévient quand une **nouvelle note** ou un **nouveau document** apparaît (il vérifie toutes les 20 minutes tant que le portail est ouvert), jamais pour les Actualités du campus ni les annonces des cours. Cliquez sur lui pour voir les nouveautés. Choisissez son pelage parmi 20 inspirés de vraies races (siamois, maine coon, bengal, bleu russe…) et sa taille (de petit à très grand) dans *Paramètres → Mallow*. Il se présente la première fois ; désactivez-le, ou demandez-lui de se présenter à nouveau (« Présente-toi, Mallow »), dans *Paramètres → Mallow*.
 - **Vie étudiante.** Un annuaire des 63 associations de l’application de l’école, avec une courte description et les moyens de contacter chacune (e-mail, Instagram, LinkedIn, site web et sa page sur devinci.fr), plus un quiz « Trouver mon association » de 13 questions qui classe toutes les associations selon vos réponses et affiche toutes les plus proches (de 3 à 9), chacune avec les raisons pour lesquelles elle vous correspond.
@@ -51,17 +52,17 @@ Une extension de navigateur qui donne au portail étudiant de De Vinci Higher Ed
 
 ## Installation
 
-L’extension n’est sur aucun magasin d’extensions, vous l’installez donc à la main. Tout se trouve dans un seul téléchargement, **`Better-Portal-DVHE-Alpha.zip`**. Décompressez-le une fois pour obtenir :
+L’extension n’est sur aucun magasin d’extensions, vous l’installez donc à la main. Tout se trouve dans un seul téléchargement, **`Mallow-for-DVHE.zip`**. Décompressez-le une fois pour obtenir :
 
 | Fichier | Pour |
 |---|---|
-| `Better-Portal-DVHE-Alpha-chrome.zip` | Chrome, Edge, Opera, Brave, Comet et Safari |
-| `Better-Portal-DVHE-Alpha-firefox.zip` | Firefox |
+| `Mallow-for-DVHE-chrome.zip` | Chrome, Edge, Opera, Brave, Comet et Safari |
+| `Mallow-for-DVHE-firefox.zip` | Firefox |
 | `…-chrome.zip.sig`, `…-firefox.zip.sig` | Signatures vérifiées par les scripts de mise à jour (vous pouvez les ignorer) |
 | `README.md` | Ce guide, en anglais |
 | `README.fr.md` | Ce guide, en français |
 
-Décompressez ensuite celui de votre navigateur dans un dossier que vous garderez (voir votre navigateur ci-dessous). L’extension s’affiche sous le nom **Mallow for DVHE Alpha** ; sa version exacte est indiquée dans *Paramètres → Mettre à jour l’extension*.
+Décompressez ensuite celui de votre navigateur dans un dossier que vous garderez (voir votre navigateur ci-dessous). L’extension s’affiche sous le nom **Mallow for DVHE** ; sa version exacte est indiquée dans *Paramètres → Mettre à jour l’extension*.
 
 ### Quels navigateurs fonctionnent
 
@@ -81,7 +82,7 @@ Les résumés par IA locale ont aussi besoin de WebGPU, qui dépend du navigateu
 
 ### Chrome, Edge, Opera, Brave, Comet
 
-1. Décompressez `Better-Portal-DVHE-Alpha-chrome.zip` dans un dossier que vous garderez, par exemple `Documents\Mallow for DVHE`.
+1. Décompressez `Mallow-for-DVHE-chrome.zip` dans un dossier que vous garderez, par exemple `Documents\Mallow for DVHE`.
 2. Ouvrez la page des extensions (taper `chrome://extensions` fonctionne dans tous ces navigateurs) :
    - Chrome / Comet : `chrome://extensions`
    - Edge : `edge://extensions`
@@ -93,19 +94,19 @@ Les résumés par IA locale ont aussi besoin de WebGPU, qui dépend du navigateu
 
 ### Firefox (128 ou plus récent)
 
-1. Décompressez `Better-Portal-DVHE-Alpha-firefox.zip` dans un dossier que vous garderez.
+1. Décompressez `Mallow-for-DVHE-firefox.zip` dans un dossier que vous garderez.
 2. Ouvrez `about:debugging#/runtime/this-firefox` → **Charger un module complémentaire temporaire…** et choisissez `manifest.json` dans ce dossier.
-3. Si le portail ne change pas, ouvrez `about:addons` → Mallow for DVHE Alpha → **Permissions** et autorisez *my.devinci.fr*.
+3. Si le portail ne change pas, ouvrez `about:addons` → Mallow for DVHE → **Permissions** et autorisez *my.devinci.fr*.
 
-Firefox supprime les modules temporaires à sa fermeture : il faut donc la recharger après chaque redémarrage (vos réglages sont conservés). Pour la garder définitivement, il faut **Firefox Developer Edition** ou **Nightly** avec `xpinstall.signatures.required` réglé sur `false` dans `about:config`, puis installer `Better-Portal-DVHE-Alpha-firefox.zip` depuis `about:addons` → roue dentée → *Installer un module depuis un fichier*. La version normale de Firefox ne garde que les modules signés par Mozilla.
+Firefox supprime les modules temporaires à sa fermeture : il faut donc la recharger après chaque redémarrage (vos réglages sont conservés). Pour la garder définitivement, il faut **Firefox Developer Edition** ou **Nightly** avec `xpinstall.signatures.required` réglé sur `false` dans `about:config`, puis installer `Mallow-for-DVHE-firefox.zip` depuis `about:addons` → roue dentée → *Installer un module depuis un fichier*. La version normale de Firefox ne garde que les modules signés par Mozilla.
 
 ### Safari (Mac, Safari 17 ou plus récent)
 
 1. Installez **Xcode** depuis l’App Store (gratuit, volumineux) et ouvrez-le une fois.
-2. Décompressez `Better-Portal-DVHE-Alpha-chrome.zip` dans un dossier que vous garderez.
+2. Décompressez `Mallow-for-DVHE-chrome.zip` dans un dossier que vous garderez.
 3. Double-cliquez sur **Make Safari app.command** dans ce dossier (si macOS le bloque, ouvrez le Terminal, tapez `bash ` avec une espace, glissez-y le fichier et appuyez sur Entrée). Il transforme l’extension en une petite app dans votre dossier Applications.
 4. Dans Safari : **Réglages → Avancés** → cochez *Afficher les fonctionnalités pour les développeurs web* ; puis **Réglages → Développeur** → cochez *Autoriser les extensions non signées*.
-5. **Réglages → Extensions** → cochez Mallow for DVHE Alpha et autorisez-la sur my.devinci.fr.
+5. **Réglages → Extensions** → cochez Mallow for DVHE et autorisez-la sur my.devinci.fr.
 
 Safari désactive *Autoriser les extensions non signées* à chaque fermeture : recochez-la après avoir relancé Safari. Si le script n’arrive pas à créer l’app tout seul, il ouvre le projet dans Xcode : choisissez votre identifiant Apple dans *Signing & Capabilities* et appuyez sur Run.
 
@@ -186,9 +187,9 @@ Pour voir la version d’origine d’une page, utilisez **Version classique de c
 
 Depuis la version 1.26.0, l’extension surveille son propre dossier : dès que les fichiers d’une nouvelle version sont en place, elle **redémarre toute seule** et recharge le portail (inutile d’appuyer sur Actualiser dans la page des extensions). *Paramètres → Mettre à jour l’extension* ouvre une page qui reprend ces étapes.
 
-1. Téléchargez le nouveau `Better-Portal-DVHE-Alpha.zip` dans votre dossier **Téléchargements** (sans le décompresser).
+1. Téléchargez le nouveau `Mallow-for-DVHE.zip` dans votre dossier **Téléchargements** (sans le décompresser).
 2. Mettez-le dans le dossier de l’extension :
-   - **Windows :** la première fois, ouvrez le dossier de l’extension et double-cliquez sur **Update Better Portal DVHE.cmd** (si Windows affiche un avertissement, cliquez sur *Informations complémentaires* → *Exécuter quand même*). Il prend le `Better-Portal-DVHE-Alpha.zip` le plus récent de vos Téléchargements, choisit la version adaptée à votre navigateur, l’installe et ajoute un raccourci **Update Mallow for DVHE** sur votre bureau. Les fois suivantes, double-cliquez simplement sur ce raccourci.
+   - **Windows :** la première fois, ouvrez le dossier de l’extension et double-cliquez sur **Update Better Portal DVHE.cmd** (si Windows affiche un avertissement, cliquez sur *Informations complémentaires* → *Exécuter quand même*). Il prend le `Mallow-for-DVHE.zip` le plus récent de vos Téléchargements, choisit la version adaptée à votre navigateur, l’installe et ajoute un raccourci **Update Mallow for DVHE** sur votre bureau. Les fois suivantes, double-cliquez simplement sur ce raccourci.
    - **Mac :** la première fois, ouvrez l’app **Terminal**, tapez `bash ` (avec une espace), glissez **Update Better Portal DVHE.command** depuis le dossier de l’extension dans la fenêtre et appuyez sur Entrée. Lancé ainsi, macOS ne demande pas d’autorisation dans les Réglages Système. Le script installe la mise à jour et ajoute un lanceur **Update Mallow for DVHE** dans vos **Téléchargements**, là où arrive le zip : les fois suivantes, double-cliquez simplement dessus. (Si vous le supprimez, la prochaine mise à jour lancée depuis le dossier de l’extension le remet.) Le lanceur est écrit sur votre Mac, donc macOS ne le bloque pas, et le script retire du dossier de l’extension la marque « téléchargé depuis Internet » de macOS (seulement après la vérification de la signature), donc ses scripts n’ont plus besoin d’autorisation non plus.
    - **À la main :** décompressez-le, puis décompressez la version de votre navigateur (`-chrome` ou `-firefox`) et copiez tout dans le dossier de l’extension en remplaçant les fichiers (les fichiers doivent être à côté de `manifest.json`, pas dans un sous-dossier).
 3. Ouvrez le portail (ou gardez-le ouvert) : l’extension redémarre avec la nouvelle version et Mallow vous le dit.
@@ -197,7 +198,7 @@ Les scripts de mise à jour savent si votre copie est la version Firefox et inst
 
 **Depuis GitHub, avec Homebrew (Mac) :** une fois l’extension publiée sur GitHub, `brew install <nom>/better-portal/better-portal-dvhe`, puis `better-portal-dvhe setup "<dossier de votre extension>"` tient ce dossier à jour (vos données restent), et `better-portal-dvhe autoupdate on` le fait une fois par semaine tout seul (`better-portal-dvhe update` à tout moment pour plus tôt). Sans Homebrew, l’extension consulte GitHub une fois par semaine et Mallow propose le téléchargement quand une nouvelle version sort (*Paramètres → Mettre à jour l’extension* contient l’interrupteur et un bouton *Vérifier maintenant*). Sur Firefox et Zen, la version signée par Mozilla se met à jour toute seule. Détails dans le README du dépôt.
 
-Vous ne savez pas où se trouve le dossier de l’extension ? Dans la page des extensions, *Détails* sur Mallow for DVHE Alpha l’indique à côté de *Chargée depuis*.
+Vous ne savez pas où se trouve le dossier de l’extension ? Dans la page des extensions, *Détails* sur Mallow for DVHE l’indique à côté de *Chargée depuis*.
 
 Le script Windows utilise le réglage *Bypass* de PowerShell pour cette seule fenêtre, parce que Windows bloque par défaut les scripts locaux non signés ; rien n’est modifié sur votre ordinateur, et le script refuse toute mise à jour dont la signature ne correspond pas.
 
@@ -226,7 +227,7 @@ Le script Windows utilise le réglage *Bypass* de PowerShell pour cette seule fe
 
 | Fichier | Rôle |
 |---|---|
-| `manifest.json` | Définition de l’extension (nom *Mallow for DVHE Alpha*). La version `-firefox` contient celle de Firefox (script d’arrière-plan au lieu d’un service worker, identifiant Firefox). |
+| `manifest.json` | Définition de l’extension (nom *Mallow for DVHE*). La version `-firefox` contient celle de Firefox (script d’arrière-plan au lieu d’un service worker, identifiant Firefox). |
 | `store.js` | Garde les données de l’extension dans son propre stockage (pas dans celui du portail) et y déplace une fois les anciennes données. |
 | `LICENSE.txt`, `THIRD-PARTY-NOTICES.txt` | La licence MIT du code propre à Mallow for DVHE, et les licences des parties tierces qu’il inclut (WebLLM, Apache TVM, polices, petites bibliothèques). |
 | `fonts.js`, `OFL.txt` | Inter et Inter Display, plus Space Grotesk pour le style Minimal, intégrées (pas de Google Fonts), et leur licence. |
@@ -237,11 +238,12 @@ Le script Windows utilise le réglage *Bypass* de PowerShell pour cette seule fe
 | `wallpapers.js` | Les fonds d’écran (dégradés, paysages et motifs dessinés en code). |
 | `mallow-art.js` | Le dessin de Mallow, ses 20 pelages inspirés de races et les Chats spéciaux. |
 | `games.js` | Le cœur des jeux : plusieurs jeux peuvent être installés côte à côte, chacun depuis son propre fichier. Il lit les fichiers de jeu et d’épisode (des données seulement, jamais du code) et connaît les kits, les types de jeux que l’extension sait faire tourner ; chaque jeu garde sa propre progression. Les fichiers d’épisode ajoutent du contenu à un jeu déjà installé. |
+| `rpg-core.js`, `rpg.js` | Le kit de RPG narratif, sur lequel tourne Les Hors-Trame : vérifie et charge les fichiers de jeu et d’épisode, puis les règles (dés, tests de caractéristique, choix, l’Effilochage, l’approbation, combats au tour par tour sur une grille) et les écrans. L’histoire elle-même est dans les fichiers séparés `.bpgame` et `.bpepisode`. |
 | `kibble-core.js`, `kibble.js` | Le kit de tower defense, sur lequel tourne Surdéfense des croquettes : vérifie et charge le fichier du jeu, puis les règles (usine, types de dégâts, recherche, atelier), les écrans et le dessin. Le contenu du jeu est dans le fichier séparé `.bpkibble`. |
 | `mallow-run.js` | Un petit jeu caché avec Mallow. À vous de le trouver. |
 | `mallow.js` | Mallow le chat : dessin, yeux, présentation, et la surveillance des nouvelles notes et nouveaux documents. |
 | `update.html`, `update.js` | La page de mise à jour (étapes pour installer une nouvelle version, puis attente de celle-ci). |
-| `Update Better Portal DVHE.cmd`, `update.ps1`, `Update Better Portal DVHE.command` | Scripts de mise à jour pour Windows et Mac : installent dans le dossier de l’extension le `Better-Portal-DVHE-Alpha.zip` le plus récent (ou une version `-chrome` / `-firefox` seule) de vos Téléchargements, en choisissant celle qui correspond au navigateur. |
+| `Update Better Portal DVHE.cmd`, `update.ps1`, `Update Better Portal DVHE.command` | Scripts de mise à jour pour Windows et Mac : installent dans le dossier de l’extension le `Mallow-for-DVHE.zip` le plus récent (ou une version `-chrome` / `-firefox` seule) de vos Téléchargements, en choisissant celle qui correspond au navigateur. |
 | `Make Safari app.command` | Mac uniquement : intègre l’extension dans une app Safari avec le convertisseur d’Apple (nécessite Xcode). |
 | `feedback.js` | Le lien du formulaire de retours (Microsoft Forms). |
 | `i18n.js` | Version française de l’interface. |

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Better Portal DVHE Alpha",
-  "version": "1.66.0",
+  "name": "Mallow for DVHE",
+  "version": "2.0.0",
   "description": "A new interface for my.devinci.fr, with Viva Engage and De Vinci Learning news summarized by an AI that runs on your computer. Your data stays in your browser; only the AI model is downloaded (from Hugging Face and GitHub).",
   "action": {
     "default_title": "Open Mallow for DVHE",
@@ -56,6 +56,8 @@
         "games.js",
         "kibble-core.js",
         "kibble.js",
+        "rpg-core.js",
+        "rpg.js",
         "wallpapers.js",
         "feedback.js",
         "app.js",
@@ -120,6 +122,7 @@
   },
   "browser_specific_settings": {
     "gecko": {
+      "data_collection_permissions": { "required": ["none"] },
       "id": "fellowship-portal@local",
       "strict_min_version": "128.0"
     }

@@ -6,7 +6,7 @@ out="$HOME/Better Portal DVHE Safari"
 stop() { echo; echo "$1"; read -r -p "Press Enter to close" _; exit 1; }
 echo "Better Portal DVHE: making the Safari app"
 [ -f "$here/manifest.json" ] || stop "This script has to stay inside the extension folder (next to manifest.json)."
-grep -q '"gecko"' "$here/manifest.json" && stop "This is the Firefox build. Use Better-Portal-DVHE-Alpha-chrome.zip (inside Better-Portal-DVHE-Alpha.zip) for Safari."
+grep -q '"gecko"' "$here/manifest.json" && stop "This is the Firefox build. Use Mallow-for-DVHE-chrome.zip (inside Mallow-for-DVHE.zip) for Safari."
 xcrun --find safari-web-extension-converter >/dev/null 2>&1 || stop "Xcode isn't installed (the free Xcode app from the App Store is needed, not just the command line tools). Install it, open it once, then run this again."
 
 # copy the extension without the scripts that only make sense for the folder install

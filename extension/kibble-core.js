@@ -5,8 +5,7 @@
   const CELL = 40, COLS = 24, ROWS = 14;
   const DX = [1, 0, -1, 0], DY = [0, 1, 0, -1];
   let PACK = null, DEV = false, R = null, TOWERS = {}, ORDER = [], ENEMIES = {}, ITEMS = {}, RESEARCH = [], ZONES = [], TYPES = [];
-  // Which game files this engine runs: a file says which engine it was made for. Engine 2 is the kibble factory;
-  // The Last Lantern's files (engine 1, format bpdvhe-lantern) are refused with a clear reason.
+  // Which game files this engine runs: a file says which engine it was made for. Engine 2 is the kibble factory.
   const ENGINE = 2, OLDEST_ENGINE = 2;
 
   // ---------- checking a game file ----------
@@ -41,7 +40,6 @@
   }
   function validate(p) {
     const no = why => { validate.why = why; return null; };
-    if (p && p.format === 'bpdvhe-lantern') return no('old-game');
     if (!p || typeof p !== 'object' || p.format !== 'bpdvhe-kibble' || !isStr(p.version, 20)) return no('format');
     if (!isNum(p.engine, 1, 1000) || (p.dev != null && typeof p.dev !== 'boolean')) return no('format');
     if (p.engine > ENGINE) return no('engine-new');
@@ -100,14 +98,10 @@
   }
 
   // ---------- progress (kept by the extension, not in the game file) ----------
-  // Saves carry a version; each step below upgrades an older save in place (the page keeps a backup first).
+  // Saves carry a version; a step added here (version: function) upgrades an older save in place (the page keeps a
+  // backup first). Version 3 is the first save of Overkill Kibble Defense; there's nothing older to upgrade.
   const SAVE_V = 3;
-  const UPGRADES = {
-    1: s => { s.stats = { battles: 0, won: 0, waves: 0 }; return s; },
-    // The Last Lantern → Overkill Kibble Defense: coins and validated classes stay; every class already validated
-    // counts for its 1 XP; the old towers, levels and maps don't exist any more.
-    2: s => { const n = Object.keys(s.claimed || {}).length; return { v: 2, coins: +s.coins || 0, xp: n, xpTotal: n, paw: 0, claimed: s.claimed || {}, stats: s.stats, opts: s.opts }; }
-  };
+  const UPGRADES = {};
   function upgradeSave(s) { let n = 0; while (s && (s.v | 0 || 1) < SAVE_V && UPGRADES[s.v | 0 || 1]) { const v = s.v | 0 || 1; s = UPGRADES[v](s) || s; s.v = v + 1; n++; } return s; }
   function freshSave() { return { v: SAVE_V, coins: R ? R.startCoins : 0, xp: 0, xpTotal: 0, paw: 0, research: {}, trees: {}, maps: {}, claimed: {}, opts: { speed: 1, auto: false }, stats: { battles: 0, won: 0, waves: 0, rounds: 0 }, dev: { on: false, reveal: false } }; }
   function cleanSave(s) {

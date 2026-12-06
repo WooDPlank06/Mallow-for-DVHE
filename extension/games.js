@@ -39,8 +39,8 @@
   function read(raw) {
     const no = why => ({ ok: false, why });
     if (!isObj(raw)) return no('format');
-    // a file from before kits: Overkill Kibble Defense (or the even older Last Lantern, which the kit turns down)
-    if (raw.format === 'bpdvhe-kibble' || raw.format === 'bpdvhe-lantern') {
+    // a file from before kits: Overkill Kibble Defense
+    if (raw.format === 'bpdvhe-kibble') {
       const k = kits.td; if (!k) return no('kit');
       const p = k.validate(raw); if (!p) return no(k.why());
       return { ok: true, kind: 'game', game: OKD, kit: 'td', name: p.name, version: p.version, dev: !!p.dev, pack: p };

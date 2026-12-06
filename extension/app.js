@@ -405,6 +405,7 @@ window.FS_LS.ready.then(function () { try {
   // "My exams" box gives the student's room. Match them by day and start time and keep only that room.
   const MONTHS_ALL = ['jan', 'feb|fév|fev', 'mar', 'apr|avr', 'may|mai', 'jun|juin', 'jul|juil', 'aug|aoû|aou', 'sep', 'oct', 'nov', 'dec|déc'];
   function dashDate(x) {
+    const n = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(x || '')); if (n) return new Date(+n[3], +n[2] - 1, +n[1]);
     const m = /(\d{1,2})\s+([^\s\d]+)\.?\s+(\d{4})/.exec(String(x || '')); if (!m) return null;
     const mo = MONTHS_ALL.findIndex(p => new RegExp('^(' + p + ')', 'i').test(m[2])); if (mo < 0) return null;
     return new Date(+m[3], mo, +m[1]);
@@ -413,9 +414,12 @@ window.FS_LS.ready.then(function () { try {
   function myExamRoom(e, dashExams) {
     if (!e || e.kind !== 'exam' || !dashExams || !dashExams.length) return e;
     const hhmm = hm(e.start).replace('h', ':');
-    const x = dashExams.find(d => { const dd = dashDate(d.date); return d.room && dd && sameDay(dd, e.start) && (!d.start || d.start.replace('h', ':') === hhmm); });
+    const day = dashExams.filter(d => { const dd = dashDate(d.date); return d.room && dd && sameDay(dd, e.start); });
+    // same day and same start time; or the only exam listed that day
+    const x = day.find(d => d.start && d.start.replace('h', ':') === hhmm) || (day.length === 1 ? day[0] : null);
     if (!x) return e;
-    const mine = String(e.room || '').split(/\s*,\s*/).find(r => roomKey(r) === roomKey(x.room));
+    const rooms = String(e.room || '').split(/\s*,\s*/), keys = String(x.room).split(/\s*[,;\/]\s*/).map(roomKey).filter(Boolean);
+    const mine = rooms.find(r => keys.includes(roomKey(r))) || rooms.find(r => keys.some(k => k.length >= 3 && roomKey(r).endsWith(k)));
     return Object.assign({}, e, { room: mine || x.room });
   }
   // the session type as the portal codes it (CM, TD, TP, CA…); long names shortened; nothing for your own events
@@ -426,7 +430,11 @@ window.FS_LS.ready.then(function () { try {
     // one tidy grid row: time | type | title over "where · who" | Zoom. Where is a camera + "Online" for online classes
     // (the room just says ZOOM), otherwise a pin + the room.
     const online = isOnline(e) && e.kind !== 'exam';
-    const where = online ? ic('video', 14) + '<span>' + T('Online') + '</span>' : e.room ? ic('pin', 14) + '<span>' + esc(String(e.room).replace(/,(?=\S)/g, ', ')) + '</span>' : '';
+    // an exam whose room isn't known yet lists every room booked for it: folded behind "Room not given yet · 26 rooms"
+    const many = e.kind === 'exam' && e.room ? String(e.room).split(/\s*,\s*/).filter(Boolean) : [];
+    const where = online ? ic('video', 14) + '<span>' + T('Online') + '</span>'
+      : many.length > 3 ? ic('pin', 14) + '<details class="fs-ev-rooms"><summary>' + esc(T('Room not given yet')) + ' · ' + many.length + ' ' + esc(T('rooms')) + '</summary>' + esc(many.join(', ')) + '</details>'
+      : e.room ? ic('pin', 14) + '<span>' + esc(String(e.room).replace(/,(?=\S)/g, ', ')) + '</span>' : '';
     const who = e.teacher ? '<span class="fs-ev-who">' + esc(e.teacher) + '</span>' : '';
     return '<div class="fs-ev' + (online ? ' fs-ev-on' : '') + '"><div class="fs-ev-t"><b>' + (showDay ? esc(dayLabel(e.start)) + '</b><span>' : '') + hm(e.start) + ' – ' + hm(e.end) + (showDay ? '</span>' : '</b>') + '</div>'
       + '<span class="fs-chip fs-ev-k" style="background:' + k.bg + ';color:' + k.fg + '" title="' + esc(e.kholle ? T('Kholle') : e.type || k.label) + '">' + esc(e.kholle ? T('Kholle') : e.type || k.label) + '</span>'
@@ -660,19 +668,41 @@ window.FS_LS.ready.then(function () { try {
   // opens, read only, nothing pressed): if the presence is already validated, the button gives way to "Presence
   // validated". One class at a time; each record is looked at once every 5 minutes at most.
   const presSeen = {};
+  // what the last look found for a record that wasn't open (its message), so every page shows the same label
+  const presShut = {};
   let presBusy = false, presT = 0;
+  // The same look tells whether the portal accepts a validation right now. When it doesn't (the teacher hasn't
+  // opened the attendance yet, or it's closed), the button becomes a plain label, and the record is looked at
+  // again every 2 minutes so the button comes back as soon as it opens.
+  const presUrl = x => x.getAttribute('data-presence') || x.getAttribute('data-presence-wait');
   async function presPrecheck() {
     if (presBusy) return; presBusy = true;
     try {
       for (;;) {
-        const b = [...document.querySelectorAll('[data-presence]')].find(x => { const u = x.getAttribute('data-presence'); return !presDone[u] && !(presSeen[u] && Date.now() - presSeen[u] < 5 * 60e3); });
+        const b = [...document.querySelectorAll('[data-presence], [data-presence-wait]')].find(x => { const u = presUrl(x), wait = x.hasAttribute('data-presence-wait') ? 90e3 : 5 * 60e3; return !presDone[u] && !(+x.getAttribute('data-presence-from') > Date.now()) && !(presSeen[u] && Date.now() - presSeen[u] < wait); });
         if (!b) break;
-        const url = b.getAttribute('data-presence'); presSeen[url] = Date.now();
+        const url = presUrl(b); presSeen[url] = Date.now();
         if (!/^\/|^https:\/\/my\.devinci\.fr\//.test(url)) continue;
         const fr = await presFrame(url), info = presInspect(fr.doc); fr.f.remove();
         if (info.state === 'done') { await presMark(url); presChips(url); lanternCoin(url); }
+        else if (info.state === 'closed') { presShut[url] = info.msg || ' '; presWaitify(url, info.msg); }
+        else if (info.state === 'open') { delete presShut[url]; presReopen(url); }
       }
     } finally { presBusy = false; }
+  }
+  // "Closed" when the portal says so (or the class is over), "Not open yet" otherwise
+  const presWord = msg => /ferm|clos|termin|expir/i.test(msg || '') ? 'Attendance closed' : 'Not open yet';
+  // late: the class is over, the label stays (it's only looked at to catch a presence validated elsewhere);
+  // from: not looked at before that time (the attendance can't open before 15 minutes ahead of the class)
+  const presWaitChip = (url, title, word, late, from) => '<span class="fs-preschip fs-preswait" data-presence-wait="' + esc(url) + '" data-ptitle="' + esc(title) + '"' + (late ? ' data-presence-late' : '') + (from ? ' data-presence-from="' + (+from) + '"' : '') + '>' + ic('clock', 16) + '<span>' + esc(T(word)) + '</span></span>';
+  const presBtn = (url, title) => '<button type="button" class="fs-btn fs-btn-s fs-presbtn" data-presence="' + esc(url) + '" data-ptitle="' + esc(title) + '">' + ic('check', 16) + esc(T('Validate my presence')) + '</button>';
+  function presWaitify(url, msg) { document.querySelectorAll('[data-presence]').forEach(b => { if (b.getAttribute('data-presence') === url) b.outerHTML = presWaitChip(url, b.getAttribute('data-ptitle') || '', presWord(msg)); }); document.querySelectorAll('[data-presence-wait]').forEach(b => { if (b.getAttribute('data-presence-wait') === url && !b.hasAttribute('data-presence-late')) b.lastChild.textContent = T(presWord(msg)); }); }
+  function presReopen(url) { document.querySelectorAll('[data-presence-wait]').forEach(b => { if (b.getAttribute('data-presence-wait') === url && !b.hasAttribute('data-presence-late')) b.outerHTML = presBtn(url, b.getAttribute('data-ptitle') || ''); }); }
+  // a session's time today, from the attendance list ("08:30 - 10:00")
+  function presTimes(hours, now) {
+    const m = [...String(hours || '').matchAll(/(\d{1,2})\s*[h:]\s*(\d{2})/g)]; if (m.length < 2) return null;
+    const at = x => { const d = new Date(now); d.setHours(+x[1], +x[2], 0, 0); return d; };
+    return { start: at(m[0]), end: at(m[1]) };
   }
   const presWatch = () => { clearTimeout(presT); presT = setTimeout(() => { presPrecheck().catch(() => {}); }, 600); };
   function presRow(n, c) {
@@ -689,7 +719,15 @@ window.FS_LS.ready.then(function () { try {
     if (presDone[r.record]) return presChip();
     const open = c.now >= new Date(+n.start - 15 * 60e3) && c.now <= n.end;
     if (!open) return '';
-    return '<button type="button" class="fs-btn fs-btn-s fs-presbtn" data-presence="' + esc(r.record) + '" data-ptitle="' + esc(n.title) + '">' + ic('check', 16) + esc(T('Validate my presence')) + '</button>';
+    return presShut[r.record] ? presWaitChip(r.record, n.title, presWord(presShut[r.record])) : presBtn(r.record, n.title);
+  }
+  // the attendance page: no button before the class (15 minutes ahead at most) or after it ends
+  function presRowAction(r) {
+    const now = new Date(), t = presTimes(r.hours, now);
+    const opens = t && new Date(+t.start - 15 * 60e3);
+    if (t && now < opens) return presWaitChip(r.record, r.name, 'Not open yet', false, opens).replace('<span>' + esc(T('Not open yet')) + '</span>', '<span>' + esc(T('Opens at') + ' ' + hm(opens)) + '</span>');
+    if (t && now > t.end) return presWaitChip(r.record, r.name, 'Attendance closed', true);
+    return presShut[r.record] ? presWaitChip(r.record, r.name, presWord(presShut[r.record])) : presBtn(r.record, r.name);
   }
   function presFrame(url) {
     // the record page loads out of sight; it's ready as soon as its content is there (not after every image),
@@ -748,6 +786,7 @@ window.FS_LS.ready.then(function () { try {
     if (info.state !== 'open') {
       fr.f.remove();
       if (info.state === 'done') { presMark(url); presChips(url); lanternCoin(url); }
+      if (info.state === 'closed') { presShut[url] = info.msg || ' '; setTimeout(() => presWaitify(url, info.msg), 0); }
       box(esc(T(info.state === 'done' ? 'Your presence is already recorded' : info.state === 'unknown' ? 'Couldn’t open the attendance record' : 'Validation isn’t open')),
         info.msg ? '<p class="fs-presmsg' + (info.kind === 'success' ? ' fs-ok' : '') + '">' + esc(info.msg) + '</p>' : '<p class="fs-muted">' + esc(T(info.state === 'unknown' ? (fr.timeout ? 'The attendance record took too long to load. Open it to validate there.' : 'You may be signed out of the portal. Open the record to check.') : 'The teacher hasn’t opened attendance for this class yet, or it’s closed. Try again later, or open the record.')) + '</p>',
         openRec + '<button type="button" class="fs-btn fs-btn-ghost" data-close>' + T('Close') + '</button>');
@@ -1029,8 +1068,7 @@ window.FS_LS.ready.then(function () { try {
     });
   }
   const fmtNum = n => Math.round(n).toLocaleString(FR ? 'fr-FR' : 'en-GB');
-  const lanternWhy = w => T(w === 'old-game' ? 'This is the old game file (The Last Lantern). The game is now Overkill Kibble Defense: download Better-Portal-DVHE-Overkill-Kibble-Defense.bpkibble and add it in Settings.'
-    : w === 'engine-new' || w === 'kit' ? 'This game file needs a newer version of the extension. Update the extension, then add the file again.'
+  const lanternWhy = w => T(w === 'engine-new' || w === 'kit' ? 'This game file needs a newer version of the extension. Update the extension, then add the file again.'
     : w === 'engine-old' ? 'This game file is too old for this version of the extension. Download the latest version of the game and add it in Settings.'
     : w === 'no-episodes' ? 'This game doesn’t take episodes.'
     : w === 'no-game' ? 'Add the game first, then its episodes.'
@@ -1046,9 +1084,9 @@ window.FS_LS.ready.then(function () { try {
     }).join('');
     return '<p class="fs-muted fs-mb">' + T('Games come as separate files, so the extension stays light. Each class you validate gives coins and XP in every game you have added. Without a game file, there is no game, and no coins or XP are earned.') + '</p>'
       + blocks
-      + '<div class="fs-packbar"><span class="fs-muted">' + (ids.length ? T('To update a game, add its newer file: your progress stays.') : T('Download Better-Portal-DVHE-Overkill-Kibble-Defense.bpkibble, then add it here.')) + '</span><span class="fs-packbtns">'
+      + '<div class="fs-packbar"><span class="fs-muted">' + (ids.length ? T('To update a game, add its newer file: your progress stays.') : T('Download a game file, then add it here.')) + '</span><span class="fs-packbtns">'
       + '<button type="button" class="fs-btn fs-btn-s" data-lpadd>' + ic('plus', 16) + T('Add a game or an episode') + '</button></span></div>'
-      + '<input type="file" accept=".bpkibble,.bpgame,.bpepisode,.json,application/json" data-lpfile hidden><input type="file" accept=".bpksave,.bplsave,.bpgsave,.json,application/json" data-lpsave hidden>';
+      + '<input type="file" accept=".bpkibble,.bpgame,.bpepisode,.json,application/json" data-lpfile hidden><input type="file" accept=".bpksave,.bpgsave,.json,application/json" data-lpsave hidden>';
   }
   // each game's progress: export, import, reset, and the backup kept before any of those (or an upgrade)
   async function lanternProg() {
@@ -1089,7 +1127,7 @@ window.FS_LS.ready.then(function () { try {
     const r = new FileReader(); r.onerror = () => bad(asked);
     r.onload = async () => {
       let o = null; try { o = JSON.parse(r.result); } catch (e) { return bad(asked); }
-      const old = !!o && (o.format === 'bpdvhe-kibble-save' || o.format === 'bpdvhe-lantern-save'), named = !!o && o.format === 'bpdvhe-game-save';
+      const old = !!o && o.format === 'bpdvhe-kibble-save', named = !!o && o.format === 'bpdvhe-game-save';
       // the save says which game it's from; the button pressed says which game it's for
       const from = named ? o.game : old ? 'okd' : null, all = Object.keys(gamesAll());
       const id = asked || from || (all.length === 1 ? all[0] : null);
@@ -1127,7 +1165,7 @@ window.FS_LS.ready.then(function () { try {
     r.onload = async () => {
       let raw = null; try { raw = JSON.parse(r.result); } catch (e) { return bad(); }
       const f = GM().read(raw);
-      if (!f.ok) return bad(/^(engine-|old-game$|kit$|no-episodes$)/.test(f.why) ? lanternWhy(f.why) : f.why);
+      if (!f.ok) return bad(/^(engine-|kit$|no-episodes$|format$)/.test(f.why) ? lanternWhy(f.why) : f.why);
       const all = gamesAll(), K = GM().keys(f.game);
       if (f.kind === 'episode') {
         const g = all[f.game]; if (!g || !g.v || g.kit !== f.kit) return bad(lanternWhy('no-game'));
@@ -1152,7 +1190,7 @@ window.FS_LS.ready.then(function () { try {
       lanternRefresh(); toast('<b>' + T('Game deleted') + '</b><p>' + T('Your progress is kept, for when you add it again.') + '</p>', 5000);
     });
   }
-  const lanternMissing = () => head(T('Games'), '') + card('', '<p>' + T('No game is installed. Games come as separate files: download Better-Portal-DVHE-Overkill-Kibble-Defense.bpkibble, then add it in Settings.') + '</p><p><a class="fs-btn fs-btn-s" href="' + R.settings + '#lantern">' + T('Open Settings') + '</a></p>');
+  const lanternMissing = () => head(T('Games'), '') + card('', '<p>' + T('No game is installed. Games come as separate files: download a game file, then add it in Settings.') + '</p><p><a class="fs-btn fs-btn-s" href="' + R.settings + '#lantern">' + T('Open Settings') + '</a></p>');
   // which game the address asks for: ?fellowship=game&id=…, or the old address of Overkill Kibble Defense
   function gameFromUrl() {
     const q = new URLSearchParams(location.search), on = gamesOn();
@@ -1187,7 +1225,8 @@ window.FS_LS.ready.then(function () { try {
     const key = 'pres:' + String(record).replace(/^https?:\/\/[^/]+/, ''), got = [];
     for (const id of gamesOn()) { const kit = gameKit(id); if (!kit) continue; try { const n = await kit.award(gameApi(id), key); if (n) got.push({ id, n }); } catch (e) {} }
     if (!got.length) return;
-    toast(got.map(x => '<b>+' + fmtNum(x.n.coins || 0) + ' ' + esc(T('coins')) + ' · +' + fmtNum(x.n.xp || 0) + ' XP</b><p>' + esc(gameName(x.id)) + '</p>').join(''), 5000);
+    // a kit can word its own reward ("+5 gold · +1 Inspiration"); otherwise coins and XP
+    toast(got.map(x => '<b>' + (x.n.text ? esc(x.n.text) : '+' + fmtNum(x.n.coins || 0) + ' ' + esc(T('coins')) + ' · +' + fmtNum(x.n.xp || 0) + ' XP') + '</b><p>' + esc(gameName(x.id)) + '</p>').join(''), 5000);
     if (home.ctx && readHome().some(w => w.t === 'lantern')) { home.ctx.lantern = await gamesSummary(); if (current === 'home') drawHome(); }
   }
   F.gameReward = lanternCoin;   // for tests: the reward a validated class gives
@@ -1430,7 +1469,9 @@ window.FS_LS.ready.then(function () { try {
       const rows = mods.map(({ m, avg, official, w, known }) => '<div class="fs-mod"><div class="fs-mod-h"><span>' + esc(m.name)
         + (known ? ' <span class="fs-chip fs-chip-n" title="Coefficient (ECTS) from My courses">coef ' + w + '</span>' : '') + '</span>'
         + (official ? pill(m.avg) : avg != null ? '<span class="fs-muted" title="Mean of the published marks of this module (the split between continuous assessment and exam is not published)">≈ ' + avg.toFixed(2) + '</span>' : '') + '</div>'
-        + m.items.map(i => '<div class="fs-row"><span>' + esc(i.name) + '</span><span class="fs-row-r">' + (i.classAvg != null ? '<span class="fs-muted">Class avg ' + i.classAvg.toFixed(2) + '</span>' : '') + pill(i.mark) + '</span></div>').join('') + '</div>').join('');
+        + (m.items.length ? m.items.map(i => '<div class="fs-row"><span>' + esc(i.name) + '</span><span class="fs-row-r">' + (i.classAvg != null ? '<span class="fs-muted">Class avg ' + i.classAvg.toFixed(2) + '</span>' : '') + pill(i.mark) + '</span></div>').join('')
+          // the portal lists no assessment for this module (often a coefficient of 0, or nothing published yet)
+          : '<div class="fs-row"><span class="fs-muted">' + T('No assessment listed yet') + '</span></div>') + '</div>').join('');
       return '<details class="fs-card fs-unit" open><summary><h2>' + esc(u.name) + '</h2>' + (u.avg ? '<span class="fs-muted">Unit average</span> ' + pill(u.avg) : uAvg ? '<span class="fs-muted">Weighted average ≈</span> <b>' + uAvg.avg.toFixed(2) + '</b>' : '') + '</summary>' + rows + '</details>';
     }).join('');
     const sAvg = wavg(semMods);
@@ -1449,7 +1490,7 @@ window.FS_LS.ready.then(function () { try {
       + '<div class="fs-att-a">'
       + (r.zoom ? '<a class="fs-ev-z" href="' + esc(r.zoom) + '" target="_blank" rel="noopener" title="' + esc(T('Join on Zoom')) + '" aria-label="' + esc(T('Join on Zoom')) + '">' + ic('video', 18) + '</a>' : '')
       + (r.dvl ? '<a class="fs-btn fs-btn-s fs-btn-ghost" href="' + esc(r.dvl) + '" target="_blank" rel="noopener">DVL</a>' : '')
-      + (r.record ? (presDone[r.record] ? presChip() : '<button type="button" class="fs-btn fs-btn-s fs-presbtn" data-presence="' + esc(r.record) + '" data-ptitle="' + esc(r.name) + '">' + ic('check', 16) + esc(T('Validate my presence')) + '</button>')
+      + (r.record ? (presDone[r.record] ? presChip() : presRowAction(r))
         + '<a class="fs-iconbtn fs-presrec" href="' + esc(r.record) + '" title="' + esc(T('Open the attendance record')) + '" aria-label="' + esc(T('Open the attendance record')) + ': ' + esc(r.name) + '">' + ic('ext', 16) + '</a>' : '') + '</div></div>').join('') : empty('No sessions today.');
     const y = ys[st.ay] || ys[0];
     const tabs = ys.length > 1 ? '<div class="fs-tabs" role="tablist">' + ys.map((x, i) => '<button type="button" role="tab" data-ay="' + i + '" aria-selected="' + (i === st.ay) + '"><b>' + esc(x.code) + '</b><small>' + esc(x.label) + '</small></button>').join('') + '</div>' : '';
@@ -1544,7 +1585,15 @@ window.FS_LS.ready.then(function () { try {
     const r = offer.result;
     if (r.loading) { box.innerHTML = loading('Searching offers…'); return; }
     if (r.error) { box.innerHTML = fail(r.error); return; }
-    box.innerHTML = card(r.offers.length + ' offer' + (r.offers.length === 1 ? '' : 's'), r.offers.length ? '<div class="fs-offers">' + r.offers.map(o => '<div class="fs-offer">' + o.cells.map((c, i) => c ? '<div><span class="fs-muted">' + esc(o.heads[i] || '') + '</span> ' + esc(c) + '</div>' : '').join('') + (o.href ? '<a class="fs-btn fs-btn-s" href="' + esc(o.href) + '" target="_blank" rel="noopener">Open offer</a>' : '') + '</div>').join('') + '</div>' : empty(r.msg || 'No offer matches these filters right now. Job Teaser has more.'));
+    const n = r.offers.length || r.total || 0;
+    const title = FR ? n + ' offre' + (n > 1 ? 's' : '') : n + ' offer' + (n === 1 ? '' : 's');
+    // the portal found offers but their list couldn't be read here: send the same search to the portal's own page
+    if (!r.offers.length && r.total) {
+      const hid = ((r.form && r.form.hidden) || []).concat(Object.entries(r.values || {})).map(([k, v]) => '<input type="hidden" name="' + esc(k) + '" value="' + esc(v) + '">').join('');
+      box.innerHTML = card(title, '<p class="fs-muted">' + esc(T('The portal found these offers, but their list couldn’t be shown here. Open the same search on the portal to see them.')) + '</p><form method="post" action="/student/stages_offres/?gotx=stage-search" target="_blank" class="fs-form-f">' + hid + '<button class="fs-btn" type="submit">' + ic('ext', 16) + esc(T('See them on the portal')) + '</button></form>');
+      return;
+    }
+    box.innerHTML = card(title, r.offers.length ? '<div class="fs-offers">' + r.offers.map(o => '<div class="fs-offer">' + o.cells.map((c, i) => c ? '<div><span class="fs-muted">' + esc(o.heads[i] || '') + '</span> ' + esc(c) + '</div>' : '').join('') + (o.href ? '<a class="fs-btn fs-btn-s" href="' + esc(o.href) + '" target="_blank" rel="noopener">Open offer</a>' : '') + '</div>').join('') + '</div>' : empty(r.msg || 'No offer matches these filters right now. Job Teaser has more.'));
   }
   after.internships = drawOffers;
 
@@ -1745,7 +1794,7 @@ window.FS_LS.ready.then(function () { try {
       banner: (() => { const b = BANNERS.find(x => x[0] === (settings.banner || '')); return (b ? T(b[1]) : (settings.banner || '').toUpperCase()) + ' · ' + T(BSTYLES[settings.bannerStyle || 'solid']); })(),
       theme: t.name + ((settings.banner || (settings.bannerStyle || 'solid') !== 'solid') ? ' · ' + T('Banner') + ' ' + (() => { const b = BANNERS.find(x => x[0] === (settings.banner || '')); return (b ? T(b[1]) : (settings.banner || '').toUpperCase()) + ', ' + T(BSTYLES[settings.bannerStyle || 'solid']).toLowerCase(); })() : ''), dark: settings.dark ? T('On') : T('Off'), wall: W ? T(W.name) + (W.id !== 'none' ? ' · ' + T(GLASS[settings.glass || 'medium']) : '') : '',
       mallow: settings.mallow === false ? T('Off') : (coat ? coat.name : T('On')) + ' · ' + T(MSIZES[settings.mallowSize || 'm']), quick: readQuick().length + ' ' + T(readQuick().length === 1 ? 'link' : 'links'),
-      look: T(settings.look === 'minimal' ? 'Minimal' : 'Standard'), lantern: lanternOn() ? gamesOn().map(gameName).join(', ') : T('Not installed'),
+      look: T(settings.look === 'minimal' ? 'Minimal' : 'Standard'), lantern: lanternOn() ? gamesOn().map(gameName).join(', ') : T('No games yet'),
       lang: FR ? 'Français' : 'English', everywhere: settings.everywhere !== false ? T('On') : T('Off'), daily: settings.daily !== false ? T(DAILY_LABEL[dailyN()]) : T('Off'), feedback: T('Microsoft Forms'), floors: settings.byBuilding === true ? T('By building') : T('Off'), ai: aiCfg().on ? T('On') : T('Off'), update: T('Version') + ' ' + myVersion(), data: ''
     }[k] || '';
   }
@@ -3054,7 +3103,8 @@ window.FS_LS.ready.then(function () { try {
     setTimeout(classReminders, 2500);
     // validated classes from earlier pages, then a quiet look at any "Validate my presence" button that appears
     presLoad().then(d => { if (Object.keys(d).length) document.querySelectorAll('[data-presence]').forEach(b => { if (presDone[b.getAttribute('data-presence')]) b.outerHTML = presChip(); }); }).catch(() => {});
-    new MutationObserver(() => { if (document.querySelector('[data-presence]')) presWatch(); }).observe(document.getElementById('fs') || document.body, { childList: true, subtree: true });
+    setInterval(() => { if (document.querySelector('[data-presence-wait]:not([data-presence-late])')) presWatch(); }, 2 * 60e3);
+    new MutationObserver(() => { if (document.querySelector('[data-presence], [data-presence-wait]')) presWatch(); }).observe(document.getElementById('fs') || document.body, { childList: true, subtree: true });
     setTimeout(() => { ghCheck().catch(() => {}); }, 6000);
     drawMenus();
     F.dashboard().then(d => { const a = $('#fs-avatar'); a.textContent = initials(d.name); a.setAttribute('aria-label', d.name + ' · my account'); a.title = d.name; }).catch(() => {});
@@ -3582,9 +3632,30 @@ window.FS_LS.ready.then(function () { try {
     const st = gymStatus(new Date());
     b.innerHTML = ic('clock', 18) + '<span><b>' + esc(T('Gym hours')) + '</b> ' + esc(gymText()) + '</span><span class="fs-gymst' + (st.open ? ' on' : '') + '">' + esc(st.text) + '</span>';
   }
+  // Portal buttons and links that paint their own background (the gym page's big blue links…) keep Mallow's link
+  // colour, which can be dark on dark. Any of them whose text is hard to read on its own background gets white or
+  // dark text instead, whatever the browser.
+  const rgbOf = c => { const m = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/.exec(c || ''); return m ? [+m[1], +m[2], +m[3], m[4] == null ? 1 : +m[4]] : null; };
+  const inkLum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+  const inkRatio = (a, b) => { const x = inkLum(a), y = inkLum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  function fixInk(root) {
+    root.querySelectorAll('[data-fs-ink]').forEach(e => { const o = e.getAttribute('data-fs-ink'); e.style.removeProperty('color'); if (o) e.style.color = o; e.removeAttribute('data-fs-ink'); });
+    root.querySelectorAll('a, button, .btn, input[type=submit], input[type=button]').forEach(el => {
+      // its own background, or the nearest one behind it (a link drawn inside a coloured pill)
+      let bg = null;
+      for (let x = el, k = 0; x && x !== root.parentElement && k < 4; x = x.parentElement, k++) { const c = rgbOf(getComputedStyle(x).backgroundColor); if (c && c[3] >= 0.6) { bg = c; break; } }
+      if (!bg) return;
+      const ink = inkLum(bg) < 0.35 ? [255, 255, 255] : [27, 27, 27], inkCss = 'rgb(' + ink.join(',') + ')';
+      [el].concat([...el.querySelectorAll('*')]).forEach(x => {
+        const c = rgbOf(getComputedStyle(x).color);
+        if (c && inkRatio(c, bg) < 3 && !x.hasAttribute('data-fs-ink')) { x.setAttribute('data-fs-ink', x.style.color || ''); x.style.setProperty('color', inkCss, 'important'); }
+      });
+    });
+  }
   function darkenSkin(scope) {
     const root = scope || document.querySelector('#fs-main .fs-skinned');
     if (!root) return;
+    requestAnimationFrame(() => { try { fixInk(root); } catch (e) {} });
     gymBanner(root);
     tidyRoomControls(root);
     roomTimeline(root);

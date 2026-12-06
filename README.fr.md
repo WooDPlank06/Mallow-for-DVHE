@@ -11,8 +11,8 @@ Téléchargez la dernière version sur la page **[Releases](https://github.com/W
 | Navigateur | Installation | Mises à jour |
 |---|---|---|
 | **Chrome, Edge, Brave, Opera, Vivaldi, Arc** sur Mac, avec Homebrew | `brew install WooDPlank06/better-portal/better-portal-dvhe`, puis `better-portal-dvhe setup` (voir plus bas) | Toutes seules, avec `better-portal-dvhe autoupdate on` |
-| **Chrome, Edge, Brave, Opera, Vivaldi, Arc** sans Homebrew | Décompressez `Better-Portal-DVHE-Alpha.zip`, puis le zip `-chrome` qu’il contient, et chargez ce dossier : `chrome://extensions` → *Mode développeur* → *Charger l’extension non empaquetée* | L’extension vous prévient quand une nouvelle version sort et la télécharge ; le programme de mise à jour de son dossier l’installe |
-| **Firefox, Zen** | Ouvrez `Better-Portal-DVHE-Alpha-firefox-signed.xpi` depuis la release (signé par Mozilla) | Toutes seules (Firefox consulte ce dépôt) |
+| **Chrome, Edge, Brave, Opera, Vivaldi, Arc** sans Homebrew | Décompressez `Mallow-for-DVHE.zip`, puis le zip `-chrome` qu’il contient, et chargez ce dossier : `chrome://extensions` → *Mode développeur* → *Charger l’extension non empaquetée* | L’extension vous prévient quand une nouvelle version sort et la télécharge ; le programme de mise à jour de son dossier l’installe |
+| **Firefox, Zen** | Ouvrez `Mallow-for-DVHE-firefox-signed.xpi` depuis la release (signé par Mozilla) | Toutes seules (Firefox consulte ce dépôt) |
 | **Safari** | Chargez la version Chrome, puis lancez `Make Safari app.command` dans son dossier (Xcode nécessaire) | Mettez le dossier à jour, puis relancez le script |
 
 ### Avec Homebrew (Mac)

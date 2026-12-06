@@ -13,7 +13,13 @@
   F.SignedOut = SignedOut;
 
   async function page(url, opts) {
-    const r = await fetch(url, Object.assign({ credentials: 'include' }, opts || {}));
+    // Firefox: a form sent from an extension script doesn't carry the portal's own origin, and the portal may answer it
+    // with its blank form; the page's own fetch (content.fetch) sends it exactly as the portal page would
+    let r = null;
+    if (opts && opts.method === 'POST' && typeof content !== 'undefined' && content && typeof content.fetch === 'function') {
+      try { r = await content.fetch(url, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' }, body: String(opts.body) }); } catch (e) { r = null; }
+    }
+    if (!r) r = await fetch(url, Object.assign({ credentials: 'include' }, opts || {}));
     const html = await r.text();
     const d = new DOMParser().parseFromString(html, 'text/html');
     if (new URL(r.url).host !== location.host || !d.querySelector('a[href*="LOGOUT"]')) throw new SignedOut();
@@ -75,15 +81,29 @@
     if (side) name = txt(side).split(/\s+Dashboard\b/)[0].trim();
     if (!name) name = txt(d.querySelector('.navbar-inner')).replace(/\s*Profile.*$/, '').trim();
     const exams = [];
-    d.querySelectorAll('#main .social-box').forEach(b => {
-      const head = txt(b.querySelector(':scope > .header, :scope > header'));
-      if (!/^My exams$|^Mes examens$/i.test(head)) return;
-      b.querySelectorAll('li').forEach(li => {
-        const t = txt(li);
-        const m = /^(.*?) (?:the|le) (\d{1,2} \S+ \d{4}) (?:from|de) (\d\d:\d\d)(?::\d\d)? (?:to|à) (\d\d:\d\d)(?::\d\d)?\s*:\s*(?:Room|Salle)\s*(.*)$/i.exec(t);
-        if (m) exams.push({ subject: m[1], date: m[2], start: m[3], end: m[4], room: m[5] }); else if (t) exams.push({ subject: t });
-      });
+    // the portal's "My exams" box: one line per exam with the student's own room. Its title can share the header
+    // with a link ("Mes examens  Consignes d'examen"), and the line's wording varies, so it's read loosely:
+    // "Algèbre le 05 décembre 2026 de 08:30 à 09:15 : Salle PARC - B302", "… 05/12/2026 08:30 - 09:15 Salle : B302"…
+    const examBox = [...d.querySelectorAll('#main .social-box, #main .box, #main .card, #main .panel')].find(b => {
+      const h = b.querySelector(':scope > .header, :scope > header, :scope > .card-header, :scope > .panel-heading, :scope > h3, :scope > h4');
+      return h && /^\s*(my exams|mes examens)\b/i.test(txt(h));
     });
+    if (examBox) {
+      const body = examBox.querySelector(':scope > .body, :scope > .card-body, :scope > .panel-body') || examBox;
+      let items = [...body.querySelectorAll('li')];
+      if (!items.length) items = [...body.querySelectorAll('tr')].filter(tr => tr.querySelector('td'));
+      if (!items.length) items = [...body.querySelectorAll('p, .row, .row-fluid')].filter(x => !x.querySelector('p, .row, .row-fluid'));
+      items.forEach(li => {
+        const t = txt(li); if (!t || /consignes|instructions/i.test(t) && !/\d{1,2}:\d{2}/.test(t)) return;
+        const date = (/(\d{1,2}\s+[^\s\d,]+\.?\s+\d{4})/.exec(t) || /(\d{1,2}\/\d{1,2}\/\d{4})/.exec(t) || [])[1] || '';
+        const times = [...t.matchAll(/(\d{1,2})\s*[:h]\s*(\d{2})(?::\d{2})?/g)].map(m => m[1].padStart(2, '0') + ':' + m[2]);
+        const rm = /(?:Room|Salles?)\s*:?\s*(.+)$/i.exec(t);
+        const room = rm ? rm[1].replace(/^[:\s]+/, '').trim() : ((t.match(/\b[A-Z]{2,}\s*-\s*[A-Z]?\d{3}\b/g) || []).join(', '));
+        const subject = (/^(.*?)\s+(?:the|le|du|on|-|–)\s+\d/i.exec(t) || /^(.*?)\s+\d/.exec(t) || [, t])[1].trim();
+        if (date) exams.push({ subject, date, start: times[0] || '', end: times[1] || '', room });
+        else exams.push({ subject: t });
+      });
+    }
     const notices = [];
     d.querySelectorAll('#main .social-box').forEach(b => {
       const head = txt(b.querySelector(':scope > .header, :scope > header'));
@@ -294,16 +314,30 @@
     f.hidden.forEach(([k, v]) => body.append(k, v));
     f.fields.forEach(x => body.append(x.name, values[x.name] || (x.type === 'select' && x.name === 'region' ? '-1' : '')));
     const d = await page(OFFERS, { method: 'POST', body });
-    const offers = [];
-    d.querySelectorAll('#main table').forEach(t => {
-      const heads = [...t.querySelectorAll('thead th')].map(txt);
-      t.querySelectorAll('tbody tr').forEach(tr => {
+    const offers = [], seen = new Set();
+    // results in a table, wherever it sits on the page (headers in <thead> or in a first row of <th>)
+    d.querySelectorAll('table').forEach(t => {
+      if (t.closest('#offres_form, form')) return;
+      const rows = [...t.rows], headRow = t.tHead ? t.tHead.rows[0] : rows.find(tr => tr.querySelector('th') && !tr.querySelector('td'));
+      const heads = headRow ? [...headRow.cells].map(txt) : [];
+      rows.forEach(tr => {
+        if (tr === headRow || tr.closest('thead') || !tr.querySelector('td')) return;
         const cells = [...tr.cells].map(txt);
         const a = tr.querySelector('a[href]');
-        if (cells.join('').trim()) offers.push({ heads, cells, href: a ? abs(a.getAttribute('href')) : '' });
+        if (cells.filter(Boolean).length >= 2) { const k = cells.join('|'); if (!seen.has(k)) { seen.add(k); offers.push({ heads, cells, href: a ? abs(a.getAttribute('href')) : '' }); } }
       });
     });
-    const msg = [...d.querySelectorAll('#main .alert')].map(txt).filter(Boolean)[0] || '';
-    return { offers, msg };
+    // or as a list of blocks, each with a link to the offer
+    if (!offers.length) d.querySelectorAll('a[href*="offre"], a[href*="stage"]').forEach(a => {
+      const h = a.getAttribute('href') || ''; if (!/[?&](id|offre|o)=\w|\/\d+\/?$/.test(h) || a.closest('nav, header, .navbar, #sidebar, .sidebar, form')) return;
+      const box = a.closest('li, .card, .panel, .well, .media, .row-fluid, .row') || a.parentElement;
+      const c = box.cloneNode(true); c.querySelectorAll('br, p, div, li, h1, h2, h3, h4, h5, a').forEach(x => x.after('\n')); const lines = (c.textContent || '').split(/\n+/).map(x => x.trim()).filter(Boolean).slice(0, 6);
+      const k = abs(h); if (seen.has(k) || !lines.length) return; seen.add(k);
+      offers.push({ heads: [], cells: lines, href: k });
+    });
+    const msg = [...d.querySelectorAll('#main .alert, .alert')].map(txt).filter(Boolean)[0] || '';
+    const m = /(\d[\d\s\u202f]*)\s*(offres?|offers?)/i.exec(msg + ' ' + txt(d.querySelector('#main') || d.body));
+    const total = m ? +m[1].replace(/\D/g, '') : null;
+    return { offers, msg, total, values: Object.assign({}, values), form: f };
   };
 })();

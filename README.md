@@ -11,8 +11,8 @@ Download the latest version from the **[Releases](https://github.com/WooDPlank06
 | Browser | How to install | How it updates |
 |---|---|---|
 | **Chrome, Edge, Brave, Opera, Vivaldi, Arc** on Mac, with Homebrew | `brew install WooDPlank06/better-portal/better-portal-dvhe`, then `better-portal-dvhe setup` (see below) | By itself, with `better-portal-dvhe autoupdate on` |
-| **Chrome, Edge, Brave, Opera, Vivaldi, Arc** without Homebrew | Unzip `Better-Portal-DVHE-Alpha.zip`, then the `-chrome` zip inside it, and load that folder: `chrome://extensions` → *Developer mode* → *Load unpacked* | The extension tells you when a new version is out and downloads it; the updater in its folder installs it |
-| **Firefox, Zen** | Open `Better-Portal-DVHE-Alpha-firefox-signed.xpi` from the release (signed by Mozilla) | By itself (Firefox checks this repository) |
+| **Chrome, Edge, Brave, Opera, Vivaldi, Arc** without Homebrew | Unzip `Mallow-for-DVHE.zip`, then the `-chrome` zip inside it, and load that folder: `chrome://extensions` → *Developer mode* → *Load unpacked* | The extension tells you when a new version is out and downloads it; the updater in its folder installs it |
+| **Firefox, Zen** | Open `Mallow-for-DVHE-firefox-signed.xpi` from the release (signed by Mozilla) | By itself (Firefox checks this repository) |
 | **Safari** | Load the Chrome build, then run `Make Safari app.command` in its folder (needs Xcode) | Update the folder, then run the script again |
 
 ### With Homebrew (Mac)
