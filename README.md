@@ -6,11 +6,11 @@ A personal, unofficial reskin of the De Vinci student portal (my.devinci.fr), as
 
 ## Install
 
-Download the latest version from the **[Releases](https://github.com/WooDPlank06/better-portal-dvhe/releases/latest)** page.
+Download the latest version from the **[Releases](https://github.com/WooDPlank06/Mallow-for-DVHE/releases/latest)** page.
 
 | Browser | How to install | How it updates |
 |---|---|---|
-| **Chrome, Edge, Brave, Opera, Vivaldi, Arc** on Mac, with Homebrew | `brew install WooDPlank06/better-portal/better-portal-dvhe`, then `better-portal-dvhe setup` (see below) | By itself, with `better-portal-dvhe autoupdate on` |
+| **Chrome, Edge, Brave, Opera, Vivaldi, Arc** on Mac, with Homebrew | `brew install WooDPlank06/mallow-for-dvhe/better-portal-dvhe`, then `better-portal-dvhe setup` (see below) | By itself, with `better-portal-dvhe autoupdate on` |
 | **Chrome, Edge, Brave, Opera, Vivaldi, Arc** without Homebrew | Unzip `Mallow-for-DVHE.zip`, then the `-chrome` zip inside it, and load that folder: `chrome://extensions` → *Developer mode* → *Load unpacked* | The extension tells you when a new version is out and downloads it; the updater in its folder installs it |
 | **Firefox, Zen** | Open `Mallow-for-DVHE-firefox-signed.xpi` from the release (signed by Mozilla) | By itself (Firefox checks this repository) |
 | **Safari** | Load the Chrome build, then run `Make Safari app.command` in its folder (needs Xcode) | Update the folder, then run the script again |
@@ -18,7 +18,7 @@ Download the latest version from the **[Releases](https://github.com/WooDPlank06
 ### With Homebrew (Mac)
 
 ```bash
-brew install WooDPlank06/better-portal/better-portal-dvhe
+brew install WooDPlank06/mallow-for-dvhe/better-portal-dvhe
 ```
 
 Then tell it which folder your browser uses:
@@ -44,7 +44,7 @@ Other commands: `better-portal-dvhe update` (now), `better-portal-dvhe status`, 
 
 The Funky wallpapers come as a separate file, so you can make your own with your pictures:
 
-1. Open [`funky-pack-maker/index.html`](funky-pack-maker/index.html) ([online](https://woodplank06.github.io/better-portal-dvhe/funky-pack-maker/), or download it and double-click it).
+1. Open [`funky-pack-maker/index.html`](funky-pack-maker/index.html) ([online](https://woodplank06.github.io/Mallow-for-DVHE/funky-pack-maker/), or download it and double-click it).
 2. Add your pictures (JPEG, PNG, WebP or animated GIF, up to 24), give each a name, and choose how it fits the screen.
 3. Click **Download the pack** to get `Better-Portal-DVHE-Funky-pack.bpwall`.
 4. In the extension: **Settings → Wallpaper → Funky → Add the Funky pack**.
