@@ -44,7 +44,7 @@ A browser extension that gives the De Vinci Higher Education student portal (my.
 ## Requirements
 
 - A DVHE student account (my.devinci.fr).
-- A desktop browser: **Chrome, Edge, Opera (incl. GX), Brave, Comet** (recommended), **Firefox 128+**, or **Safari 17+** on a Mac. DuckDuckGo can't run it (see below).
+- A desktop browser: **Chrome, Edge, Opera (incl. GX), Brave, Comet** (recommended), **Firefox 128+** (from addons.mozilla.org), or **Safari 17+** on a Mac. DuckDuckGo can't run it (see below).
 - For AI summaries (optional):
   - A browser with **WebGPU**: a recent Chrome, Edge, Brave or Opera, or Firefox on Windows. Hardware acceleration must be turned on.
   - About **2 GB of free disk space** for the one-time model download (1 GB for the lighter model).
@@ -52,17 +52,18 @@ A browser extension that gives the De Vinci Higher Education student portal (my.
 
 ## Installation
 
-The extension isn't on any extension store, so you install it by hand. Everything comes in one download, **`Mallow-for-DVHE.zip`**. Unzip it once to get:
+**Firefox and Zen:** install Mallow for DVHE from its page on addons.mozilla.org: **[Mallow for DVHE on Firefox Add-ons](https://addons.mozilla.org/firefox/addon/mallow-for-dvhe/)**. Firefox installs it for good and updates it by itself; nothing to download from here.
+
+For the other browsers the extension isn't on any extension store, so you install it by hand. Everything comes in one download, **`Mallow-for-DVHE.zip`**. Unzip it once to get:
 
 | File | For |
 |---|---|
 | `Mallow-for-DVHE-chrome.zip` | Chrome, Edge, Opera, Brave, Comet and Safari |
-| `Mallow-for-DVHE-firefox.zip` | Firefox |
-| `…-chrome.zip.sig`, `…-firefox.zip.sig` | Signatures the update scripts check (you can ignore them) |
+| `Mallow-for-DVHE-chrome.zip.sig` | The signature the update scripts check (you can ignore it) |
 | `README.md` | This guide, in English |
 | `README.fr.md` | This guide, in French |
 
-Then unzip the one for your browser into a folder you'll keep (see your browser below). The extension shows up as **Mallow for DVHE**; its exact version is in *Settings → Update the extension*.
+Then unzip the build into a folder you'll keep (see your browser below). The extension shows up as **Mallow for DVHE**; its exact version is in *Settings → Update the extension*.
 
 ### Which browsers work
 
@@ -73,7 +74,7 @@ Then unzip the one for your browser into a folder you'll keep (see your browser 
 | Opera / Opera GX | Yes | |
 | Brave | Yes | Brave Shields don't affect it. |
 | Comet (Perplexity) | Yes | Built on Chromium, installs like Chrome. |
-| Firefox 128+ | Yes | Use the `-firefox` zip. A normal install is temporary (see below). |
+| Firefox 128+, Zen | Yes | Install it from [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/mallow-for-dvhe/), not from the zip. |
 | Safari 17+ (Mac) | Yes, with Xcode | Safari only takes extensions wrapped in a Mac app; a script makes it. |
 | Phones | **No** | Phone browsers aren't supported. |
 | DuckDuckGo | **No** | DuckDuckGo's browser doesn't let you install extensions (on Windows it only allows two password managers, Bitwarden and LastPass; on Mac none). Nothing on our side can change that. |
@@ -94,11 +95,12 @@ The local AI summaries also need WebGPU, which depends on the browser and the co
 
 ### Firefox (128 or newer)
 
-1. Unzip `Mallow-for-DVHE-firefox.zip` into a folder you'll keep.
-2. Open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** and pick `manifest.json` in that folder.
-3. If the portal doesn't change, open `about:addons` → Mallow for DVHE → **Permissions** and allow *my.devinci.fr*.
+The Firefox version is on Firefox Add-ons (addons.mozilla.org) and isn't part of `Mallow-for-DVHE.zip` anymore.
 
-Firefox removes temporary add-ons when it closes, so you load it again after each restart (your settings are kept). To keep it for good you'd need **Firefox Developer Edition** or **Nightly** with `xpinstall.signatures.required` set to `false` in `about:config`, then install `Mallow-for-DVHE-firefox.zip` from `about:addons` → gear → *Install Add-on From File*. Regular Firefox only keeps add-ons signed by Mozilla.
+1. Open **[Mallow for DVHE on Firefox Add-ons](https://addons.mozilla.org/firefox/addon/mallow-for-dvhe/)** in Firefox (or Zen) and click **Add to Firefox**.
+2. If the portal doesn't change, open `about:addons` → Mallow for DVHE → **Permissions** and allow *my.devinci.fr*.
+
+Firefox keeps it installed and updates it by itself. If you loaded an earlier version from a folder (`about:debugging`), install it from addons.mozilla.org instead.
 
 ### Safari (Mac, Safari 17 or newer)
 
@@ -191,12 +193,12 @@ From version 1.26.0, the extension checks its own folder: as soon as a new versi
 2. Put it in the extension's folder:
    - **Windows:** the first time, open the extension's folder and double-click **Update Better Portal DVHE.cmd** (if Windows warns you, click *More info* → *Run anyway*). It takes the newest `Mallow-for-DVHE.zip` from Downloads, picks the right build for your browser inside it, installs it and adds an **Update Mallow for DVHE** shortcut to your desktop. Next times, just double-click that shortcut.
    - **Mac:** the first time, open the **Terminal** app, type `bash ` (with a space), drag **Update Better Portal DVHE.command** from the extension's folder into the window and press Enter. Started this way, macOS doesn't ask for approval in System Settings. The script installs the update and adds an **Update Mallow for DVHE** launcher to your **Downloads**, next to where the zip lands: next times, just double-click it. (If you delete it, the next update made from the extension's folder puts it back.) The launcher is written on your Mac, so macOS doesn't block it, and the script clears macOS's “downloaded from the internet” mark from the extension's folder (only after the signature check), so its scripts no longer need approval either.
-   - **By hand:** unzip it, then unzip the build for your browser (`-chrome` or `-firefox`) and copy everything into the extension's folder, replacing the files (the files must sit next to `manifest.json`, not in a subfolder).
+   - **By hand:** unzip it, then unzip `Mallow-for-DVHE-chrome.zip` inside it and copy everything into the extension's folder, replacing the files (the files must sit next to `manifest.json`, not in a subfolder).
 3. Open the portal (or keep it open): the extension restarts with the new version and Mallow tells you.
 
-The update scripts know whether your copy is the Firefox build and install the matching one. They only install **official builds**: each build in the zip is signed with the developer's key, and the scripts check that signature before copying anything, so a zip made or changed by someone else is refused. They also copy only the kinds of files an update contains. On **Firefox**, click *Reload* in `about:debugging` if the extension doesn't restart by itself. On **Safari**, run the update script, then run **Make Safari app.command** again to rebuild the app.
+The update scripts are for Chrome, Edge, Opera, Brave, Comet and Safari (Firefox updates from addons.mozilla.org). They only install **official builds**: each build in the zip is signed with the developer's key, and the scripts check that signature before copying anything, so a zip made or changed by someone else is refused. They also copy only the kinds of files an update contains. On **Safari**, run the update script, then run **Make Safari app.command** again to rebuild the app.
 
-**From GitHub, with Homebrew (Mac):** when the extension is published on GitHub, `brew install <name>/better-portal/better-portal-dvhe`, then `better-portal-dvhe setup "<your extension folder>"` keeps that folder up to date (your data stays), and `better-portal-dvhe autoupdate on` does it once a week by itself (`better-portal-dvhe update` any time for sooner). Without Homebrew, the extension checks GitHub once a week and Mallow offers the download when there's a new version (*Settings → Update the extension* has the switch and a *Check now* button). On Firefox and Zen, the Mozilla-signed version updates itself. Details in the repository's README.
+**From GitHub, with Homebrew (Mac):** when the extension is published on GitHub, `brew install <name>/better-portal/better-portal-dvhe`, then `better-portal-dvhe setup "<your extension folder>"` keeps that folder up to date (your data stays), and `better-portal-dvhe autoupdate on` does it once a week by itself (`better-portal-dvhe update` any time for sooner). Without Homebrew, the extension checks GitHub once a week and Mallow offers the download when there's a new version (*Settings → Update the extension* has the switch and a *Check now* button). On Firefox and Zen, addons.mozilla.org updates it. Details in the repository's README.
 
 Not sure where the extension's folder is? On the extensions page, *Details* on Mallow for DVHE shows it next to *Loaded from*.
 
@@ -227,7 +229,7 @@ The Windows script runs with PowerShell's *Bypass* setting for that one window o
 
 | File | Role |
 |---|---|
-| `manifest.json` | Extension definition (name *Mallow for DVHE*). The `-firefox` build has the Firefox version (background script instead of service worker, Firefox id). |
+| `manifest.json` | Extension definition (name *Mallow for DVHE*). The Firefox version, published on addons.mozilla.org, has its own (background script instead of service worker, Firefox id). |
 | `store.js` | Keeps the extension's data in its own storage (not in the portal's), and moves old data there once. |
 | `LICENSE.txt`, `THIRD-PARTY-NOTICES.txt` | The MIT License for Mallow for DVHE's own code, and the licences of the third-party parts it includes (WebLLM, Apache TVM, fonts, small libraries). |
 | `fonts.js`, `OFL.txt` | Inter and Inter Display, plus Space Grotesk for the Minimal style, built in (no Google Fonts), and their licence. |
@@ -243,7 +245,7 @@ The Windows script runs with PowerShell's *Bypass* setting for that one window o
 | `mallow-run.js` | A small hidden game starring Mallow. Finding it is up to you. |
 | `mallow.js` | Mallow the cat: drawing, eyes, intro, and the new-grade / new-document watcher. |
 | `update.html`, `update.js` | The updater page (steps to install a new version, then waits for it). |
-| `Update Better Portal DVHE.cmd`, `update.ps1`, `Update Better Portal DVHE.command` | Update scripts for Windows and Mac: install the newest `Mallow-for-DVHE.zip` (or a single `-chrome` / `-firefox` build) from Downloads, choosing the build that matches the browser, into the extension's folder. |
+| `Update Better Portal DVHE.cmd`, `update.ps1`, `Update Better Portal DVHE.command` | Update scripts for Windows and Mac: install the newest `Mallow-for-DVHE.zip` (or the single `-chrome` build) from Downloads into the extension's folder. |
 | `Make Safari app.command` | Mac only: wraps the extension in a Safari app with Apple's converter (needs Xcode). |
 | `feedback.js` | The feedback form's link (Microsoft Forms). |
 | `i18n.js` | French version of the interface. |

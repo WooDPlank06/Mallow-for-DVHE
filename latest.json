@@ -1,10 +1,10 @@
 {
-  "version": "2.0.0",
+  "version": "2.0.1",
   "published": "",
-  "notes": "Version 2.0: Better Portal DVHE is now Mallow for DVHE, and the download is now Mallow-for-DVHE.zip (no more Alpha). Install 1.66.0 first if you update with the update script: it teaches the script the new names. Also in this version: a generic game engine. Several games can sit side by side in Settings → Games, each with its own progress, and they can take episode files. Overkill Kibble Defense and your progress keep working unchanged. Grades: a module with no assessment listed (like a coefficient-0 language) now says so instead of showing only its title. New game: The Unwritten, a story RPG told in episodes every two weeks, with episode 1 (Still Bells) included; add Mallow-for-DVHE-The-Unwritten.bpgame in Settings → Games.",
-  "notes_fr": "Version 2.0 : Better Portal DVHE s’appelle maintenant Mallow for DVHE, et le téléchargement s’appelle Mallow-for-DVHE.zip (plus de « Alpha »). Si vous mettez à jour avec le script, installez d’abord la 1.66.0 : elle apprend les nouveaux noms au script. Aussi dans cette version : un moteur de jeu générique. Plusieurs jeux peuvent être installés côte à côte dans Paramètres → Jeux, chacun avec sa progression, et recevoir des fichiers d’épisode. Surdéfense des croquettes et votre progression continuent de fonctionner sans changement. Notes : un module sans évaluation (comme une langue à coefficient 0) l’indique au lieu de n’afficher que son titre. Nouveau jeu : Les Hors-Trame, un RPG narratif en épisodes toutes les deux semaines, avec l’épisode 1 (Les Cloches muettes) inclus ; ajoutez Mallow-for-DVHE-The-Unwritten.bpgame dans Paramètres → Jeux.",
-  "zip": "https://github.com/WooDPlank06/better-portal-dvhe/releases/download/v2.0.0/Mallow-for-DVHE.zip",
-  "sha256": "1d321ec03786c15a0fc46120b58bfb298c1217f7fbda40e920242acf044b4aca",
+  "notes": "Version 2.0.1: Firefox and Zen now get Mallow for DVHE from addons.mozilla.org, which installs it for good and updates it by itself, so the GitHub download is now for Chrome, Edge, Brave, Opera, Vivaldi, Arc and Safari only. The new-version check also follows the repository's new name (Mallow-for-DVHE).",
+  "notes_fr": "Version 2.0.1 : Firefox et Zen reçoivent maintenant Mallow for DVHE depuis addons.mozilla.org, qui l’installe pour de bon et la met à jour tout seul ; le téléchargement GitHub ne sert donc plus que pour Chrome, Edge, Brave, Opera, Vivaldi, Arc et Safari. La recherche de nouvelle version suit aussi le nouveau nom du dépôt (Mallow-for-DVHE).",
+  "zip": "https://github.com/WooDPlank06/better-portal-dvhe/releases/download/v2.0.1/Mallow-for-DVHE.zip",
+  "sha256": "d121b3029fa8ae4e73ab507e815e67bd19204c35a7d2a80b740d1c8f2aadfe86",
   "xpi": "",
-  "page": "https://github.com/WooDPlank06/better-portal-dvhe/releases/tag/v2.0.0"
+  "page": "https://github.com/WooDPlank06/better-portal-dvhe/releases/tag/v2.0.1"
 }

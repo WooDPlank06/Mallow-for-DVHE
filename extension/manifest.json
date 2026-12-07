@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Mallow for DVHE",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "A new interface for my.devinci.fr, with Viva Engage and De Vinci Learning news summarized by an AI that runs on your computer. Your data stays in your browser; only the AI model is downloaded (from Hugging Face and GitHub).",
   "action": {
     "default_title": "Open Mallow for DVHE",

@@ -9,6 +9,8 @@ echo "Mallow for DVHE updater"
 [ -f "$here/manifest.json" ] || stop "This script has to stay inside the extension folder (next to manifest.json)."
 # the all-in-one Mallow-for-DVHE.zip, or Better-Portal-DVHE-Alpha.zip before 2.0 (its builds are signed; single builds and older zips are refused below)
 if grep -q '"gecko"' "$here/manifest.json"; then ff=1; else ff=0; fi
+# from 2.0.1 the download only has the Chromium build: Firefox and Zen get Mallow from addons.mozilla.org
+[ $ff = 1 ] && [ -z "$(ls "$HOME"/Downloads/*firefox*.zip 2>/dev/null)" ] && stop "Firefox and Zen now get Mallow for DVHE from addons.mozilla.org, which installs it for good and updates it by itself: https://addons.mozilla.org/firefox/addon/mallow-for-dvhe/"
 # only Mallow-for-DVHE*.zip and Better-Portal-DVHE-Alpha*.zip files: other zips (e.g. Better-Portal-DVHE-App.zip from another project) are ignored
 pick() { for f in $(ls -t "$HOME"/Downloads/Mallow*for*DVHE*.zip "$HOME"/Downloads/Better*Portal*DVHE*Alpha*.zip 2>/dev/null | tr '\n' '\t'); do
   n=$(basename "$f")
