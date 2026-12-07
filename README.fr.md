@@ -6,13 +6,15 @@ Une refonte personnelle et non officielle du portail étudiant De Vinci (my.devi
 
 ## Installation
 
-Téléchargez la dernière version sur la page **[Releases](https://github.com/WooDPlank06/Mallow-for-DVHE/releases/latest)**.
+> **Firefox ou Zen ?** Mallow for DVHE est disponible directement sur Modules complémentaires Firefox : **[l’installer depuis addons.mozilla.org](https://addons.mozilla.org/firefox/addon/mallow-for-dvhe/)**. Firefox l’installe pour de bon et la met à jour tout seul. Les téléchargements sur GitHub ne servent que pour Chrome et les autres navigateurs Chromium (et Safari).
+
+Pour Chrome et les autres, téléchargez la dernière version sur la page **[Releases](https://github.com/WooDPlank06/Mallow-for-DVHE/releases/latest)**.
 
 | Navigateur | Installation | Mises à jour |
 |---|---|---|
 | **Chrome, Edge, Brave, Opera, Vivaldi, Arc** sur Mac, avec Homebrew | `brew install WooDPlank06/mallow-for-dvhe/better-portal-dvhe`, puis `better-portal-dvhe setup` (voir plus bas) | Toutes seules, avec `better-portal-dvhe autoupdate on` |
 | **Chrome, Edge, Brave, Opera, Vivaldi, Arc** sans Homebrew | Décompressez `Mallow-for-DVHE.zip`, puis le zip `-chrome` qu’il contient, et chargez ce dossier : `chrome://extensions` → *Mode développeur* → *Charger l’extension non empaquetée* | L’extension vous prévient quand une nouvelle version sort et la télécharge ; le programme de mise à jour de son dossier l’installe |
-| **Firefox, Zen** | Ouvrez `Mallow-for-DVHE-firefox-signed.xpi` depuis la release (signé par Mozilla) | Toutes seules (Firefox consulte ce dépôt) |
+| **Firefox, Zen** | **[Ajoutez-la depuis addons.mozilla.org](https://addons.mozilla.org/firefox/addon/mallow-for-dvhe/)** (pas depuis ce dépôt) | Toutes seules, via addons.mozilla.org |
 | **Safari** | Chargez la version Chrome, puis lancez `Make Safari app.command` dans son dossier (Xcode nécessaire) | Mettez le dossier à jour, puis relancez le script |
 
 ### Avec Homebrew (Mac)
@@ -54,6 +56,7 @@ La page fonctionne entièrement dans votre navigateur : vos images ne sont jamai
 ## Sécurité et confidentialité
 
 - Chaque version est signée avec la clé privée du développeur, qui ne quitte jamais son ordinateur. Homebrew, les scripts de mise à jour et l’outil de publication vérifient cette signature avant toute installation : une version modifiée par quelqu’un d’autre est refusée.
+- La version Firefox est vérifiée et signée par Mozilla et vient d’addons.mozilla.org, pas de ce dépôt.
 - Une fois par semaine, l’extension télécharge [`latest.json`](latest.json) depuis ce dépôt pour savoir s’il y a une nouvelle version (désactivable dans *Paramètres → Mettre à jour l’extension*). Rien sur vous n’est envoyé ; GitHub voit votre adresse IP, comme n’importe quel site.
 - Vos données du portail restent dans votre navigateur.
 

@@ -6,13 +6,15 @@ A personal, unofficial reskin of the De Vinci student portal (my.devinci.fr), as
 
 ## Install
 
-Download the latest version from the **[Releases](https://github.com/WooDPlank06/Mallow-for-DVHE/releases/latest)** page.
+> **Firefox or Zen?** Mallow for DVHE is available directly on Firefox Add-ons: **[get it on addons.mozilla.org](https://addons.mozilla.org/firefox/addon/mallow-for-dvhe/)**. Firefox installs it for good and updates it by itself. The downloads on GitHub are for Chrome and the other Chromium browsers (and Safari) only.
+
+For Chrome and the others, download the latest version from the **[Releases](https://github.com/WooDPlank06/Mallow-for-DVHE/releases/latest)** page.
 
 | Browser | How to install | How it updates |
 |---|---|---|
 | **Chrome, Edge, Brave, Opera, Vivaldi, Arc** on Mac, with Homebrew | `brew install WooDPlank06/mallow-for-dvhe/better-portal-dvhe`, then `better-portal-dvhe setup` (see below) | By itself, with `better-portal-dvhe autoupdate on` |
 | **Chrome, Edge, Brave, Opera, Vivaldi, Arc** without Homebrew | Unzip `Mallow-for-DVHE.zip`, then the `-chrome` zip inside it, and load that folder: `chrome://extensions` → *Developer mode* → *Load unpacked* | The extension tells you when a new version is out and downloads it; the updater in its folder installs it |
-| **Firefox, Zen** | Open `Mallow-for-DVHE-firefox-signed.xpi` from the release (signed by Mozilla) | By itself (Firefox checks this repository) |
+| **Firefox, Zen** | **[Add it from addons.mozilla.org](https://addons.mozilla.org/firefox/addon/mallow-for-dvhe/)** (not from this repository) | By itself, through addons.mozilla.org |
 | **Safari** | Load the Chrome build, then run `Make Safari app.command` in its folder (needs Xcode) | Update the folder, then run the script again |
 
 ### With Homebrew (Mac)
@@ -54,6 +56,7 @@ The page runs entirely in your browser: your pictures are never uploaded. You ca
 ## Security and privacy
 
 - Every build is signed with the developer's private key, which never leaves the developer's computer. Homebrew, the update scripts and the release tool all check that signature before installing anything: a build changed by someone else is refused.
+- The Firefox version is reviewed and signed by Mozilla and comes from addons.mozilla.org, not from this repository.
 - Once a week the extension downloads [`latest.json`](latest.json) from this repository to see whether there's a new version (you can turn this off in *Settings → Update the extension*). Nothing about you is sent; GitHub sees your IP address, as with any website.
 - Your portal data stays in your browser.
 

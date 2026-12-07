@@ -15,6 +15,8 @@ $isFirefox = [bool]$mineJson.browser_specific_settings
 
 try { $dl = (New-Object -ComObject Shell.Application).NameSpace('shell:Downloads').Self.Path } catch { $dl = $null }
 if (-not $dl -or -not (Test-Path -LiteralPath $dl)) { $dl = Join-Path $env:USERPROFILE 'Downloads' }
+# from 2.0.1 the download only has the Chromium build: Firefox and Zen get Mallow from addons.mozilla.org
+if ($isFirefox -and -not (Get-ChildItem -LiteralPath $dl -Filter '*firefox*.zip' -File -ErrorAction SilentlyContinue)) { Stop-With 'Firefox and Zen now get Mallow for DVHE from addons.mozilla.org, which installs it for good and updates it by itself: https://addons.mozilla.org/firefox/addon/mallow-for-dvhe/' }
 # the all-in-one Mallow-for-DVHE.zip, or Better-Portal-DVHE-Alpha.zip before 2.0 (its builds are signed; single builds
 # and older zips are refused below). Only files named like these: other zips in Downloads (another Better Portal
 # project, for example Better-Portal-DVHE-App.zip) are ignored instead of blocking the update

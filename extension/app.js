@@ -1718,13 +1718,15 @@ window.FS_LS.ready.then(function () { try {
   // The build writes the repository's name here (github.conf). The extension downloads latest.json from
   // it once a week (a few hundred bytes, no cookies, nothing sent) and, when there's a newer version, Mallow says so with a
   // download link. Installing still goes through the signed updaters (or Homebrew, or Firefox's own updates).
-  const GH_REPO = 'WooDPlank06/better-portal-dvhe';
+  const GH_REPO = 'WooDPlank06/mallow-for-dvhe';
   const ghReady = () => HAS_EXT && /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(GH_REPO) && !/^YOUR-/.test(GH_REPO);
   const IS_FF = (() => { try { return !!(chrome.runtime.getManifest().browser_specific_settings || {}).gecko; } catch (e) { return false; } })();
   const vNum = v => String(v || '').split('.').map(n => parseInt(n, 10) || 0);
   const isNewer = (a, b) => { const x = vNum(a), y = vNum(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
-  // links are only kept when they point into this repository on GitHub
-  const ghUrl = u => typeof u === 'string' && u.startsWith('https://github.com/' + GH_REPO + '/') && u.length < 400 ? u : '';
+  // links are only kept when they point into this repository on GitHub, under its current name or its old name
+  // (better-portal-dvhe, which GitHub redirects); GitHub names aren't case-sensitive
+  const GH_LINKS = [GH_REPO, GH_REPO.split('/')[0] + '/better-portal-dvhe'].map(r => ('https://github.com/' + r + '/').toLowerCase());
+  const ghUrl = u => typeof u === 'string' && u.length < 400 && GH_LINKS.some(p => u.toLowerCase().startsWith(p)) ? u : '';
   async function ghLatest(force) {
     const st = (await store.get('fs.gh')) || {}, day = 'w' + (+mondayOf(new Date(new Date().setHours(0, 0, 0, 0))));   // one check a week
     if (!force && st.day === day) return st;
